@@ -1,0 +1,294 @@
+{% extends "base.html" %}
+{% block title %}Настройки{% endblock %}
+{% block content %}
+
+<h1 class="h4 mb-1">Настройки</h1>
+<p class="text-secondary">Каждый день недели настраивается отдельно: в будни можно вставать раньше, а в выходные позже.
+</p>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h2 class="h6 mb-1">Общее для всех дней</h2>
+        <p class="text-secondary small">Дорога и ожидание транспорта добавляются один раз туда и один раз обратно к тому
+            времени, пока тебя нет дома.</p>
+        <form method="post" action="/settings" class="row g-3 align-items-end">
+            <input type="hidden" name="day" value="{{ day }}">
+            <div class="col-md-3">
+                <label class="form-label" for="rm">Дорога в одну сторону, мин</label>
+                <input class="form-control" id="rm" name="road_min" type="number" min="0" max="240"
+                    value="{{ user.road_min }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="bm">Ожидание транспорта, мин</label>
+                <input class="form-control" id="bm" name="buffer_min" type="number" min="0" max="120"
+                    value="{{ user.buffer_min }}">
+            </div>
+            <div class="col-md-3">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="wh" name="work_holidays" {% if
+                        user.work_holidays %}checked{% endif %}>
+                    <label class="form-check-label" for="wh">Ставить дела в праздники</label>
+                </div>
+            </div>
+            <div class="col-md-3 d-grid">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<h2 class="h6 mb-2">Выберите день недели</h2>
+<div class="d-flex flex-wrap gap-2 mb-3">
+    {% for wd in weekdays %}
+    <a class="btn btn-sm {% if loop.index0==day %}btn-primary{% else %}btn-outline-secondary{% endif %}"
+        href="/settings?day={{ loop.index0 }}">{{ wd }}</a>
+    {% endfor %}
+</div>
+
+<div class="row g-3">
+
+    <div class="col-lg-6">
+        <form method="post" action="/settings/day">
+            <input type="hidden" name="weekday" value="{{ day }}">
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">{{ day_name }}: границы дня</h2>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <label class="form-label" for="ds">Подъём</label>
+                            <input class="form-control" id="ds" name="day_start" type="time"
+                                value="{{ settings.day_start_hm }}" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="de">Отбой</label>
+                            <input class="form-control" id="de" name="day_end" type="time"
+                                value="{{ settings.day_end_hm }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="ms">Самое короткое окно для дела, мин</label>
+                            <input class="form-control" id="ms" name="min_slot_min" type="number" min="15" max="240"
+                                value="{{ settings.min_slot_min }}">
+                            <div class="form-text">Если свободно меньше этого времени, дело туда не поставим.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">{{ day_name }}: перерывы между делами</h2>
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <label class="form-label" for="wc">Работать без паузы, мин</label>
+                            <input class="form-control" id="wc" name="work_chunk_min" type="number" min="25" max="180"
+                                value="{{ settings.work_chunk_min }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="br">Короткая пауза, мин</label>
+                            <input class="form-control" id="br" name="break_min" type="number" min="0" max="60"
+                                value="{{ settings.break_min }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="lb">Длинная пауза, мин</label>
+                            <input class="form-control" id="lb" name="long_break_min" type="number" min="0" max="180"
+                                value="{{ settings.long_break_min }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="dw">Работы в день не больше, мин</label>
+                            <input class="form-control" id="dw" name="day_work_limit" type="number" min="60" max="1440"
+                                value="{{ settings.day_work_limit }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="mt">Разных дел в день не больше</label>
+                            <input class="form-control" id="mt" name="max_tasks_per_day" type="number" min="1" max="10"
+                                value="{{ settings.max_tasks_per_day }}">
+                        </div>
+                    </div>
+                    <div class="form-text mt-2">
+                        Длинная пауза ставится после каждых двух отрезков работы, короткая — между остальными.
+                        Пределы — страховка от перегруза, а не запрет: поставь 1440 и 10, чтобы снять их.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h2 class="h6 mb-3">{{ day_name }}: еда, уборка, отдых</h2>
+                    <div class="row g-3">
+                        <div class="col-4">
+                            <label class="form-label" for="fm">Еда всего, мин</label>
+                            <input class="form-control" id="fm" name="food_min" type="number" min="0" max="480"
+                                value="{{ settings.food_min }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="mc">Приёмов пищи</label>
+                            <input class="form-control" id="mc" name="meals_count" type="number" min="1" max="6"
+                                value="{{ settings.meals_count }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="mg">Между приёмами, мин</label>
+                            <input class="form-control" id="mg" name="meal_gap_min" type="number" min="0" max="480"
+                                value="{{ settings.meal_gap_min }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="mst">Есть не раньше</label>
+                            <input class="form-control" id="mst" name="meals_start" type="time"
+                                value="{{ settings.meals_start_hm }}">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label" for="men">Есть не позже</label>
+                            <input class="form-control" id="men" name="meals_end" type="time"
+                                value="{{ settings.meals_end_hm }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="hm">Уборка, мин</label>
+                            <input class="form-control" id="hm" name="house_min" type="number" min="0" max="480"
+                                value="{{ settings.house_min }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="cst">Уборка не раньше</label>
+                            <input class="form-control" id="cst" name="clean_start" type="time"
+                                value="{{ settings.clean_start_hm }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="cen">Уборка не позже</label>
+                            <input class="form-control" id="cen" name="clean_end" type="time"
+                                value="{{ settings.clean_end_hm }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="rs">Отдых, мин</label>
+                            <input class="form-control" id="rs" name="rest_min" type="number" min="0" max="600"
+                                value="{{ settings.rest_min }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="rst">Отдых не раньше</label>
+                            <input class="form-control" id="rst" name="rest_start" type="time"
+                                value="{{ settings.rest_start_hm }}">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label" for="ren">Отдых не позже</label>
+                            <input class="form-control" id="ren" name="rest_end" type="time"
+                                value="{{ settings.rest_end_hm }}">
+                        </div>
+                    </div>
+                    <div class="form-text mt-2">Первый приём назовётся завтраком, второй — обедом, третий — ужином.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="aa" name="apply_all">
+                        <label class="form-check-label" for="aa">Применить эти настройки сразу ко всем семи дням</label>
+                    </div>
+                    <button class="btn btn-primary" type="submit">Сохранить {{ day_name|lower }}</button>
+                    <div class="form-text mt-2">
+                        После сохранения завтраки, обеды, ужины, уборка и отдых пересоздаются автоматически
+                        по этим нормам — в свободные промежутки, без пересечений с парами.
+                        Добавленные вручную блоки остаются.
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Добавить занятый блок в {{ day_name|lower }}</h2>
+                <form method="post" action="/blocks/add" class="row g-2 align-items-end">
+                    <input type="hidden" name="weekday" value="{{ day }}">
+                    <div class="col-4">
+                        <label class="form-label" for="bs">С</label>
+                        <input class="form-control" id="bs" name="start" type="time" value="09:00" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label" for="be">По</label>
+                        <input class="form-control" id="be" name="end" type="time" value="15:00" required>
+                    </div>
+                    <div class="col-4">
+                        <label class="form-label" for="bt">Название</label>
+                        <input class="form-control" id="bt" name="title" maxlength="100" required placeholder="Пары">
+                    </div>
+                    <div class="col-8">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="io" name="is_out">
+                            <label class="form-check-label" for="io">в это время меня нет дома (добавим дорогу туда и
+                                обратно)</label>
+                        </div>
+                    </div>
+                    <div class="col-4 d-grid">
+                        <button class="btn btn-primary" type="submit">Добавить</button>
+                    </div>
+                </form>
+                <p class="text-secondary small mt-2 mb-0">
+                    Отмечай галочкой все блоки вне дома: тогда дорога посчитается один раз на весь период,
+                    а не после каждого занятия.
+                </p>
+            </div>
+        </div>
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h2 class="h6 mb-3">Занято: {{ day_name|lower }}</h2>
+                {% if blocks %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Время</th>
+                                <th>Что</th>
+                                <th>Откуда</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for b in blocks %}
+                            <tr>
+                                <td>{{ b.start_hm }}–{{ b.end_hm }}</td>
+                                <td>{{ b.title }}{% if b.is_out %} <span class="badge text-bg-secondary">не
+                                        дома</span>{% endif %}</td>
+                                <td class="text-secondary small">{% if b.is_generated %}автоматически{% else %}вручную{%
+                                    endif %}</td>
+                                <td class="text-end">
+                                    <form method="post" action="/blocks/{{ b.id }}/delete" class="m-0">
+                                        <input type="hidden" name="day" value="{{ day }}">
+                                        <button class="btn btn-outline-danger btn-sm">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-secondary small mb-0">В этот день пока ничего не занято.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 mb-1">Праздники {{ holidays_year }} года</h2>
+                <p class="text-secondary small">В эти дни дела не ставятся. Хочешь работать в праздник — включи
+                    переключатель в самом верху страницы.</p>
+                {% if holidays %}
+                <ul class="list-group list-group-flush overflow-auto" style="max-height:260px">
+                    {% for h in holidays %}
+                    <li class="list-group-item d-flex gap-3 px-0">
+                        <span class="text-secondary">{{ h.date.strftime('%d.%m') }}</span><span>{{ h.localName }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-secondary small mb-0">Список праздников пока не загрузился. Он подтянется сам, когда
+                    будет интернет.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

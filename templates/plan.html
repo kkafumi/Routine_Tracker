@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}План{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+    <h1 class="h4 mb-0">План</h1>
+    <div class="d-flex gap-3 flex-wrap small text-secondary">
+        <span><span class="badge border" style="background-color:#f1aeb5">&nbsp;</span> запланированные дела</span>
+        <span><span class="badge border" style="background-color:#dc3545">&nbsp;</span> после дедлайна</span>
+        <span><span class="badge border" style="background-color:#9ec5fe">&nbsp;</span> естественная занятость</span>
+        <span><span class="badge bg-success-subtle border border-success-subtle">&nbsp;</span> перерыв</span>
+        <span><span class="badge bg-white border">&nbsp;</span> свободно</span>
+    </div>
+</div>
+
+{% if warnings %}
+<div class="alert alert-danger py-2">
+    <div class="fw-semibold mb-1">Не хватает времени до срока</div>
+    <ul class="mb-2 small">
+        {% for w in warnings %}
+        <li>{{ w.task }} — не хватает {{ w.need }} мин до {{ w.deadline.strftime('%d.%m.%Y') }}</li>
+        {% endfor %}
+    </ul>
+    <div class="small">
+        Что можно поправить в настройках нужного дня: уменьшить отдых или уборку, сдвинуть отбой позже,
+        поставить «разных дел в день» и «работы в день» больше, если готова нагрузить день,
+        либо снизить важность несрочных задач. Красные блоки в плане — это уже опоздание:
+        трекер показал его честно, решение за тобой.
+    </div>
+</div>
+{% endif %}
+
+{% if days %}
+<div class="row g-3">
+    {% for d in days %}
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div>
+                        <div class="fw-semibold">{{ d.label }}</div>
+                        {% if d.holiday %}<span class="badge text-bg-warning mt-1">{{ d.holiday }}</span>{% endif %}
+                    </div>
+                    <div class="text-end small text-secondary">
+                        <div>дел: {{ d.work_min }} мин</div>
+                        <div>свободно: {{ d.free_min }} мин</div>
+                    </div>
+                </div>
+
+                {% if d.done_today %}
+                <div class="small text-secondary mb-2">
+                    Сделано: {% for t in d.done_today %}<s>{{ t }}</s>{% if not loop.last %}, {% endif %}{% endfor %}
+                </div>
+                {% endif %}
+
+                {% if d.segments %}
+                {# высота пропорциональна минутам, но не меньше 28px; текст переносится по строкам #}
+                <div class="d-flex flex-column gap-1">
+                    {% for s in d.segments %}
+                    <div class="rounded px-2 pt-1 small overflow-hidden border
+                      {% if s.kind=='break' %}bg-success-subtle text-success-emphasis border-success-subtle
+                      {% elif s.kind=='free' %}bg-white text-secondary{% endif %}" {% if s.kind=='work'
+                        %}style="height:{{ [s.minutes // 2, 28]|max }}px;background-color:#f1aeb5;color:#212529;line-height:1.15"
+                        {% elif s.kind=='late'
+                        %}style="height:{{ [s.minutes // 2, 28]|max }}px;background-color:#dc3545;color:#fff;font-weight:700;line-height:1.15"
+                        {% elif s.kind=='busy'
+                        %}style="height:{{ [s.minutes // 2, 28]|max }}px;background-color:#9ec5fe;color:#212529;line-height:1.15"
+                        {% else %}style="height:{{ [s.minutes // 2, 28]|max }}px;line-height:1.15" {% endif %}
+                        title="{{ s.start }}–{{ s.end }} {{ s.title }}, {{ s.minutes }} мин">
+                        {{ s.start }}–{{ s.end }} {{ s.title }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="border rounded text-center text-secondary small p-4">
+                    {% if d.holiday %}Праздник — дела не ставятся{% else %}Нет свободных окон длиннее {{ d.min_slot }}
+                    мин{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center text-secondary py-5">
+        План пуст. Добавьте задачи и проверьте настройки дней.
+    </div>
+</div>
+{% endif %}
+{% endblock %}

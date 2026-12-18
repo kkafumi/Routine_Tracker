@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Routine Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="/static/bootstrap.min.css">
+</head>
+
+<body class="bg-body-tertiary">
+
+    <nav class="navbar navbar-expand sticky-top bg-white border-bottom">
+        <div class="container flex-wrap">
+            <a class="navbar-brand" href="/">Routine Tracker</a>
+            {% if user %}
+            <ul class="navbar-nav flex-row flex-wrap gap-1 me-auto">
+                <li class="nav-item">
+                    <a class="nav-link {% if active=='tasks' %}active fw-semibold{% endif %}" href="/">Задачи</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active=='plan' %}active fw-semibold{% endif %}" href="/plan">План</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if active=='settings' %}active fw-semibold{% endif %}"
+                        href="/settings">Настройки</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <span class="text-secondary small">{{ user.username }}</span>
+                <form method="post" action="/logout" class="m-0">
+                    <button class="btn btn-outline-secondary btn-sm" type="submit">Выйти</button>
+                </form>
+            </div>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        {% for f in flashes %}<div class="alert alert-{{ f.kind }} py-2">{{ f.text }}</div>{% endfor %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container py-4 mt-4 text-secondary small border-top">
+        Routine Tracker — учебный проект
+    </footer>
+</body>
+
+</html>

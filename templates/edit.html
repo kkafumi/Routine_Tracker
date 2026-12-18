@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Изменить задачу{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-3">Изменить задачу</h1>
+                {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+                <form method="post" action="/tasks/{{ task.id }}/edit" class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label" for="t">Название</label>
+                        <input class="form-control" id="t" name="title" value="{{ task.title }}" maxlength="200"
+                            required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="s">Предмет</label>
+                        <input class="form-control" id="s" name="subject" value="{{ task.subject }}" list="subjects"
+                            required>
+                        <datalist id="subjects">{% for s in subjects %}<option value="{{ s }}">{% endfor %}</datalist>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="d">Срок</label>
+                        <input class="form-control" id="d" name="deadline" type="date"
+                            value="{{ task.deadline.isoformat() }}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label" for="dt">Время срока</label>
+                        <input class="form-control" id="dt" name="deadline_time" type="time"
+                            value="{{ deadline_time }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="e">Оценка, мин</label>
+                        <input class="form-control" id="e" name="estimate_min" type="number" min="1" max="1440"
+                            value="{{ task.estimate_min }}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="nb">Не раньше чем</label>
+                        <input class="form-control" id="nb" name="not_before" type="date"
+                            value="{{ task.not_before.isoformat() if task.not_before else '' }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" for="pr">Важность</label>
+                        <select class="form-select" id="pr" name="priority">
+                            <option value="1" {% if task.priority==1 %}selected{% endif %}>важно и срочно</option>
+                            <option value="2" {% if task.priority==2 %}selected{% endif %}>важно и не срочно</option>
+                            <option value="3" {% if task.priority==3 %}selected{% endif %}>не важно и срочно</option>
+                            <option value="4" {% if task.priority==4 %}selected{% endif %}>не важно и не срочно</option>
+                        </select>
+                    </div>
+                    <div class="col-12">
+                        <div class="form-text mb-2">Потраченное время не сбрасывается: {{ task.spent_min }} мин.</div>
+                    </div>
+                    <div class="col-12 d-flex gap-2">
+                        <button class="btn btn-primary" type="submit">Сохранить</button>
+                        <a class="btn btn-outline-secondary" href="/">Отмена</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

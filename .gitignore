@@ -1,0 +1,5 @@
+__pycache__/
+routine.db
+data/defaults.json
+.venv/
+.idea/
